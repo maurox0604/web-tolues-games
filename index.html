@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PlantScanner — Identifica plantas con tu cámara</title>
+<meta name="description" content="PlantScanner identifica plantas al instante con IA: nombre, cuidados, toxicidad y datos curiosos. Disponible en español, portugués e inglés." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f2417;
+    --card: #1a3a25;
+    --border: #2d5a3d;
+    --accent: #4ade80;
+    --accent-soft: #a3b8a8;
+    --text: #ffffff;
+    --text-body: #d1fae5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-body);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* fondo con textura de hojas sutil */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(74, 222, 128, 0.06), transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(74, 222, 128, 0.05), transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  header {
+    padding: 28px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); }
+  .brand-emoji { font-size: 22px; }
+
+  nav a { color: var(--accent-soft); font-size: 14px; margin-left: 24px; font-weight: 500; }
+  nav a:hover { color: var(--accent); text-decoration: none; }
+
+  .hero {
+    padding: 64px 0 56px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(36px, 6vw, 58px);
+    line-height: 1.08;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .lede {
+    max-width: 540px;
+    margin: 22px auto 0;
+    font-size: 18px;
+    color: var(--accent-soft);
+  }
+
+  .cta-row {
+    margin-top: 36px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .btn-primary {
+    background: #22c55e;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(34, 197, 94, 0.35);
+  }
+  .btn-primary:hover { text-decoration: none; background: #1fb355; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent-soft);
+  }
+  .btn-ghost:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+
+  .badge-soon {
+    font-size: 12px;
+    color: var(--accent-soft);
+    margin-top: 10px;
+  }
+
+  .specimen {
+    margin: 56px auto 0;
+    max-width: 640px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: left;
+  }
+
+  .specimen-row { display: flex; gap: 18px; align-items: flex-start; }
+  .specimen-photo {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, #1fb355, #0f2417);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+    border: 2px solid var(--accent);
+  }
+  .specimen h3 { font-family: 'Fraunces', serif; font-size: 20px; color: var(--text); font-weight: 600; }
+  .specimen .sci { font-style: italic; color: var(--accent); font-size: 14px; margin: 2px 0 8px; }
+  .specimen p { font-size: 14px; color: var(--text-body); }
+
+  section.features {
+    padding: 40px 0 64px;
+  }
+
+  .features h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    color: var(--text);
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .features .sub {
+    text-align: center;
+    color: var(--accent-soft);
+    font-size: 15px;
+    margin-bottom: 40px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+  }
+
+  .feature-emoji { font-size: 26px; margin-bottom: 10px; display: block; }
+  .feature-card h3 { color: var(--text); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .feature-card p { font-size: 14px; color: var(--accent-soft); }
+
+  .lang-strip {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+    color: var(--accent-soft);
+    font-size: 14px;
+  }
+  .lang-strip span { display: flex; align-items: center; gap: 8px; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0 48px;
+    text-align: center;
+    color: var(--accent-soft);
+    font-size: 13px;
+  }
+
+  footer a { margin: 0 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="brand-emoji">🌿</span> PlantScanner</div>
+    <nav>
+      <a href="#features">Funciones</a>
+      <a href="/privacy.html">Privacidad</a>
+      <a href="#contact">Contacto</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Identificación de plantas con IA</span>
+    <h1>Apunta la cámara.<br />Conoce <em>cada</em> planta.</h1>
+    <p class="lede">
+      Toma una foto y en segundos sabrás su nombre, nombre científico,
+      cómo cuidarla, si es tóxica para mascotas o niños, y un dato curioso.
+      Sin buscar en foros, sin adivinar.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#contact">Próximamente en Google Play</a>
+    </div>
+    <p class="badge-soon">Actualmente en fase de pruebas — muy pronto disponible para descargar.</p>
+
+    <div class="specimen">
+      <div class="specimen-row">
+        <div class="specimen-photo">🌵</div>
+        <div>
+          <h3>Echeveria elegans</h3>
+          <p class="sci">Echeveria elegans</p>
+          <p>Prefiere luz indirecta brillante y riego escaso — deja secar la tierra por completo entre riegos. No es tóxica para mascotas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <h2>Todo lo que necesitas saber, en una foto</h2>
+    <p class="sub">Impulsado por IA entrenada para reconocer miles de especies</p>
+
+    <div class="grid">
+      <div class="feature-card">
+        <span class="feature-emoji">📸</span>
+        <h3>Identificación instantánea</h3>
+        <p>Nombre común y científico apenas tomas la foto.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-emoji">💧</span>
+        <h3>Guía de cuidados</h3>
+        <p>Riego, luz y tips para que tu planta prospere.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-emoji">⚠️</span>
+        <h3>Alerta de toxicidad</h3>
+        <p>Sabe si es segura para niños y mascotas antes de tenerla en casa.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-emoji">🌱</span>
+        <h3>Tu colección</h3>
+        <p>Guarda cada planta identificada con su foto en tu historial personal.</p>
+      </div>
+    </div>
+
+    <div class="lang-strip">
+      <span>🇪🇸 Español</span>
+      <span>🇧🇷 Português</span>
+      <span>🇺🇸 English</span>
+    </div>
+  </section>
+</div>
+
+<footer id="contact">
+  <div class="wrap">
+    <p>¿Preguntas o comentarios? Escríbenos a <a href="mailto:toluesgames@gmail.com">toluesgames@gmail.com</a></p>
+    <p style="margin-top: 14px;">
+      <a href="/privacy.html">Política de privacidad</a>
+      <a href="mailto:toluesgames@gmail.com">Contacto</a>
+    </p>
+    <p style="margin-top: 14px;">© 2026 PlantScanner. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+</body>
+</html>
